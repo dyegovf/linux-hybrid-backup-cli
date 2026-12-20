@@ -6,7 +6,8 @@ echo "2) Wi-Fi     (FTP via Material Files)"
 read -p "Choose connection method [1/2]: " CONN_METHOD
 
 if [ "$CONN_METHOD" == "2" ]; then
-    exec $HOME/scripts/mobile_wifi_backup.sh
+    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    exec "$SCRIPT_DIR/mobile_wifi_backup.sh"
 elif [ "$CONN_METHOD" != "1" ]; then
     echo "[ERROR] Invalid option."
     exit 1
