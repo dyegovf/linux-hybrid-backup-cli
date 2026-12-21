@@ -209,7 +209,7 @@ for SRC in "${SOURCES[@]}"; do
     if [ -d "$SRC" ]; then
         FOLDER_NAME=$(basename "$SRC")
         echo ">>> Syncing [$FOLDER_NAME]..." | tee -a "$LOG_FILE"
-        rsync "${RSYNC_OPTS[@]}" "${EXTRA[@]}" "$SRC" "$DEST/"
+        rsync "${RSYNC_OPTS[@]}" --log-file="$LOG_FILE" "${EXTRA[@]}" "$SRC" "$DEST/"
         echo "    [OK] $FOLDER_NAME finished." | tee -a "$LOG_FILE"
     fi
 done

@@ -287,7 +287,7 @@ echo "Device: $DEVICE_NAME | Volume: $SAFE_VOL_NAME | Needed: $NEEDED_HR | Free:
 for SRC_PATH in "${SELECTED_PATHS[@]}"; do
     FOLDER=$(basename "$SRC_PATH")
     echo ">>> Syncing [$FOLDER] from $SAFE_VOL_NAME..." | tee -a "$LOG_FILE"
-    rsync "${RSYNC_MOBILE_OPTS[@]}" "${COMPARE_OPT[@]}" "$SRC_PATH" "$DEST/" 2>>"$LOG_FILE"
+    rsync "${RSYNC_MOBILE_OPTS[@]}" --log-file="$LOG_FILE" "${COMPARE_OPT[@]}" "$SRC_PATH" "$DEST/" 2>>"$LOG_FILE"
     echo "    [OK] $FOLDER finished." | tee -a "$LOG_FILE"
 done
 
