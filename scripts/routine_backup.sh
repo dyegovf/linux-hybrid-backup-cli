@@ -151,16 +151,21 @@ if [ "$CHOICE" == "1" ]; then
         echo "[INFO] No Full backup found on this drive. Running initial Full..."
         DEST="$BASE_DIR/full/$DATE_STR"
         EXTRA=()
+        MODE_LABEL="Full (Initial)"
     else
         DEST="$BASE_DIR/incremental/$DATE_STR"
         EXTRA=("--compare-dest=$LATEST_FULL")
+        BASE_REF="$(basename "$LATEST_FULL")"
+        MODE_LABEL="Incremental (Base Full: $BASE_REF)"
     fi
 elif [ "$CHOICE" == "2" ]; then
     DEST="$BASE_DIR/full/$DATE_STR"
     EXTRA=()
+    MODE_LABEL="Full (New)"
 elif [ "$CHOICE" == "3" ] && [ -n "$LATEST_FULL" ]; then
     DEST="${LATEST_FULL%/}"
     EXTRA=("--ignore-existing")
+    MODE_LABEL="Verify / Resume Full ($(basename "$LATEST_FULL"))"
 else
     echo "Invalid mode."
     exit 1
@@ -193,6 +198,8 @@ fi
 mkdir -p "$DEST"
 
 echo ""
+echo "=== Base Full Ref: ${BASE_REF:-N/A (Full Run)} ===" >> "$LOG_FILE"
+[ -n "${BASE_REF:-}" ] && echo "$BASE_REF" > "$DEST/.base_full"
 echo "=== Started: $(date) ===" | tee -a "$LOG_FILE"
 echo "Source PC   : $PC_NAME" >> "$LOG_FILE"
 echo "Target Drive: $MOUNT_POINT | Needed: $NEEDED_HR | Free: $AVAIL_HR" >> "$LOG_FILE"
@@ -203,7 +210,7 @@ for SRC in "${SOURCES[@]}"; do
         FOLDER_NAME=$(basename "$SRC")
         echo ">>> Syncing [$FOLDER_NAME]..." | tee -a "$LOG_FILE"
         rsync "${RSYNC_OPTS[@]}" "${EXTRA[@]}" "$SRC" "$DEST/"
-        echo "    [OK] $FOLDER_NAME completed." >> "$LOG_FILE"
+        echo "    [OK] $FOLDER_NAME finished." | tee -a "$LOG_FILE"
     fi
 done
 
@@ -213,4 +220,9 @@ if [ "$CHOICE" == "3" ]; then
 fi
 echo "=== Finished: $(date) ===" | tee -a "$LOG_FILE"
 echo ""
-echo "Done! Saved to: $DEST"
+echo "=================================================="
+echo "[OK] BACKUP COMPLETED SUCCESSFULLY"
+echo "  Mode      : $MODE_LABEL"
+echo "  Target    : $DEST"
+echo "  Audit Log : $LOG_FILE"
+echo "=================================================="

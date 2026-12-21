@@ -166,16 +166,21 @@ if [ "$MODE" == "1" ]; then
         echo "[INFO] No Full backup found for $SAFE_VOL_NAME. Running initial Full..."
         DEST="$BASE_DIR/full/$DATE_STR"
         COMPARE_OPT=()
+        MODE_LABEL="Full (Initial)"
     else
         DEST="$BASE_DIR/incremental/$DATE_STR"
         COMPARE_OPT=("--compare-dest=$LATEST_FULL")
+        BASE_REF="$(basename "$LATEST_FULL")"
+        MODE_LABEL="Incremental (Base Full: $BASE_REF)"
     fi
 elif [ "$MODE" == "2" ]; then
     DEST="$BASE_DIR/full/$DATE_STR"
     COMPARE_OPT=()
+    MODE_LABEL="Full (New)"
 elif [ "$MODE" == "3" ] && [ -n "$LATEST_FULL" ]; then
     DEST="${LATEST_FULL%/}"
     COMPARE_OPT=("--ignore-existing")
+    MODE_LABEL="Verify / Resume Full ($(basename "$LATEST_FULL"))"
 else
     echo "Invalid mode."
     exit 1
@@ -274,6 +279,8 @@ RSYNC_MOBILE_OPTS=(
 )
 
 echo ""
+echo "=== Base Full Ref: ${BASE_REF:-N/A (Full Run)} ===" >> "$LOG_FILE"
+[ -n "${BASE_REF:-}" ] && echo "$BASE_REF" > "$DEST/.base_full"
 echo "=== Mobile Backup Started: $(date) ===" | tee -a "$LOG_FILE"
 echo "Device: $DEVICE_NAME | Volume: $SAFE_VOL_NAME | Needed: $NEEDED_HR | Free: $AVAIL_HR" >> "$LOG_FILE"
 
@@ -290,4 +297,9 @@ if [ "$MODE" == "3" ]; then
 fi
 echo "=== Mobile Backup Finished: $(date) ===" | tee -a "$LOG_FILE"
 echo ""
-echo "Done! Saved to: $DEST"
+echo "=================================================="
+echo "[OK] BACKUP COMPLETED SUCCESSFULLY"
+echo "  Mode      : $MODE_LABEL"
+echo "  Target    : $DEST"
+echo "  Audit Log : $LOG_FILE"
+echo "=================================================="
